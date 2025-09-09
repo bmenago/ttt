@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DyskretnyTarot.pl - Szybkie Wróżby Tarota Online</title>
+    <meta name="description" content="Profesjonalne wróżby tarota online. Otrzymaj odpowiedź na swoje pytania w ciągu 2 godzin. Doświadczony tarocista z 10-letnim stażem.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs/lib/anime.iife.min.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        html, body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #4A148C;
+            color: white;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        .glow-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(171, 71, 188, 0.5);
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 25px rgba(233, 30, 99, 0.8);
+            transform: translateY(-2px);
+        }
+        .input-glow:focus {
+            box-shadow: 0 0 10px rgba(171, 71, 188, 0.5);
+            border-color: #AB47BC;
+        }
+        .price-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        .tarot-card {
+            background: linear-gradient(135deg, #4A148C 0%, #311B92 100%);
+            border: 1px solid #AB47BC;
+        }
+        .testimonial-card {
+            background: rgba(74, 20, 140, 0.7);
+            backdrop-filter: blur(10px);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #FFD700 0%, #FFC107 100%);
+        }
+        .star-rating i {
+            color: #FFD700;
+        }
+        .section-divider {
+            background: linear-gradient(90deg, transparent, #AB47BC, #26A69A, #FFD700, transparent);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-gradient-to-b from-purple-900 to-purple-950 z-50 shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <a href="./index.html"><span class="text-2xl font-bold text-amber-400">DyskretnyTarot.pl</span></a>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="./omnie.html" class="text-white hover:text-amber-300 transition">O mnie</a>
+                <a href="./opinie.html" class="text-white hover:text-amber-300 transition">Opinie</a>
+                <a href="./blog.html" class="text-white hover:text-amber-300 transition">Blog</a>
+                <a href="./horoskop.html" class="text-white hover:text-amber-300 transition">Horoskop</a>
+                <a href="./karty.html" class="text-white hover:text-amber-300 transition">Karty Tarota</a>
+            </div>
+            <div class="hidden md:flex space-x-4">
+                <a href="#" class="text-purple-300 hover:text-amber-300 transition"><i data-feather="instagram"></i></a>
+                <a href="#" class="text-purple-300 hover:text-amber-300 transition"><i data-feather="facebook"></i></a>
+                <a href="#" class="text-purple-300 hover:text-amber-300 transition"><i data-feather="youtube"></i></a>
+                <a href="#" class="text-purple-300 hover:text-amber-300 transition"><i data-feather="tiktok"></i></a>
+            </div>
+            <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                <i data-feather="menu"></i>
+            </button>
+            <div id="mobileMenu" class="hidden absolute top-full left-0 w-full bg-purple-900 shadow-lg">
+                <div class="flex flex-col space-y-4 p-4">
+                    <a href="./omnie.html" class="text-white hover:text-amber-300 transition" onclick="toggleMobileMenu()">O mnie</a>
+                    <a href="./opinie.html" class="text-white hover:text-amber-300 transition" onclick="toggleMobileMenu()">Opinie</a>
+                    <a href="./blog.html" class="text-white hover:text-amber-300 transition" onclick="toggleMobileMenu()">Blog</a>
+                    <a href="./horoskop.html" class="text-white hover:text-amber-300 transition" onclick="toggleMobileMenu()">Horoskop</a>
+                    <a href="./karty.html" class="text-white hover:text-amber-300 transition" onclick="toggleMobileMenu()">Karty Tarota</a>
+                    <div class="flex space-x-4 justify-center pt-4">
+                        <a href="#" class="text-purple-300 hover:text-amber-300 transition"><i data-feather="instagram"></i></a>
+                        <a href="#" class="text-purple-300 hover:text-amber-300 transition"><i data-feather="facebook"></i></a>
+                        <a href="#" class="text-purple-300 hover:text-amber-300 transition"><i data-feather="youtube"></i></a>
+                        <a href="#" class="text-purple-300 hover:text-amber-300 transition"><i data-feather="tiktok"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-4 bg-gradient-to-b from-purple-900 to-purple-950">
+        <div class="container mx-auto flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0" data-aos="fade-right">
+                <h1 class="text-4xl md:text-5xl font-bold mb-6 text-white text-center md:text-left">
+                    <span class="text-shadow-lg shadow-amber-400/50">Masz pytania, na które wciąż nie znajdujesz odpowiedzi?</span>
+                </h1>
+                <p class="text-purple-200 mb-8 text-lg md:text-xl">
+                    Bywa, że życie zaczyna nas przytłaczać. Relacje stają się trudne, pojawiają się wątpliwości, a przeczucie podpowiada, że coś umyka naszej uwadze. Nie musisz szukać rozwiązań w pojedynkę.
+                </p>
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-center">
+                        <i data-feather="check-circle" class="text-amber-400 mr-3"></i>
+                        <span>Zastanawiasz się, dlaczego w Twoim związku coś nie gra?</span>
+                    </li>
+                    <li class="flex items-center">
+                        <i data-feather="check-circle" class="text-amber-400 mr-3"></i>
+                        <span>Chcesz odkryć, jakie ktoś ma wobec Ciebie intencje i co naprawdę czuje?</span>
+                    </li>
+                    <li class="flex items-center">
+                        <i data-feather="check-circle" class="text-amber-400 mr-3"></i>
+                        <span>A może stoisz przed ważnym wyborem i potrzebujesz wskazówki, w którą stronę pójść?</span>
+                    </li>
+                </ul>
+                <div class="text-center md:text-left">
+                    <a href="#form" class="inline-block bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-8 rounded-full glow-button transition">
+                        Zadaj Pytanie Kartom
+                    </a>
+                </div>
+            </div>
+            <div class="md:w-1/2 flex justify-center" data-aos="fade-left">
+                <div class="relative">
+                    <img src="./media/rusina.jpg" alt="Tarot Cards" class="rounded-lg shadow-2xl w-full max-w-md border-4 border-amber-400">
+                    <div class="absolute -bottom-5 -right-5 bg-purple-700 p-4 rounded-lg shadow-lg">
+                        <span class="text-amber-400 font-bold text-xl">Odpowiedź wideo w 3h</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-16 px-4 bg-purple-950">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-12 text-amber-400" data-aos="fade-up">Cennik</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Price Card 1 -->
+                <div class="bg-purple-900 rounded-xl p-6 shadow-lg price-card transition" data-aos="fade-up" data-aos-delay="100">
+                    <div class="text-center mb-6">
+                        <h3 class="text-2xl font-bold text-white">1 Pytanie</h3>
+                    </div>
+                    <div class="text-center mb-6">
+                        <span class="text-4xl font-bold text-amber-400">59 zł</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center">
+                            <i data-feather="check" class="text-green-400 mr-2"></i>
+                            <span>Indywidualna odpowiedź w formie wideo</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i data-feather="check" class="text-green-400 mr-2"></i>
+                            <span>Bardzo dokładna analiza sytuacji</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i data-feather="check" class="text-green-400 mr-2"></i>
+                            <span>Spersonalizowane wskazówki na przyszłość</span>
+                        </li>
+                    </ul>
+                    <button onclick="selectPlan(1)" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-4 rounded-full glow-button transition">
+                        Wybierz
+                    </button>
+                </div>
+
+                <!-- Price Card 2 -->
+                <div class="bg-purple-900 rounded-xl p-6 shadow-lg price-card transition transform scale-105" data-aos="fade-up" data-aos-delay="200">
+                    <div class="text-center mb-6">
+                        <h3 class="text-2xl font-bold text-white">2 Pytania</h3>
+                    </div>
+                    <div class="text-center mb-6">
+                        <span class="text-4xl font-bold text-amber-400">79 zł</span>
+                        <span class="block text-purple-300 line-through">118 zł</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center">
+                            <i data-feather="check" class="text-green-400 mr-2"></i>
+                            <span>Dwie odpowiedzi w formie wideo</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i data-feather="check" class="text-green-400 mr-2"></i>
+                            <span>Dogłębna analiza powiązań między pytaniami</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i data-feather="check" class="text-green-400 mr-2"></i>
+                            <span>Spersonalizowane wskazówki na przyszłość</span>
+                        </li>
+                    </ul>
+                    <button onclick="selectPlan(2)" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-4 rounded-full glow-button transition">
+                        Wybierz
+                    </button>
+                </div>
+
+                <!-- Price Card 3 -->
+                <div class="bg-purple-900 rounded-xl p-6 shadow-lg price-card transition" data-aos="fade-up" data-aos-delay="300">
+                    <div class="text-center mb-6">
+                        <h3 class="text-2xl font-bold text-white">3 Pytania</h3>
+                    </div>
+                    <div class="text-center mb-6">
+                        <span class="text-4xl font-bold text-amber-400">99 zł</span>
+                        <span class="block text-purple-300 line-through">177 zł</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center">
+                            <i data-feather="check" class="text-green-400 mr-2"></i>
+                            <span>Trzy wyczerpujące odpowiedzi w formie wideo</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i data-feather="check" class="text-green-400 mr-2"></i>
+                            <span>Kompleksowa analiza sytuacji i rozbudowane wskazówki</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i data-feather="check" class="text-green-400 mr-2"></i>
+                            <span>Pełne wsparcie i największa wartość dla najbardziej wymagających</span>
+                        </li>
+                    </ul>
+                    <button onclick="selectPlan(3)" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-4 rounded-full glow-button transition">
+                        Wybierz
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Form Section -->
+    <section id="form" class="py-16 px-4 bg-gradient-to-b from-purple-950 to-purple-900">
+        <div class="container mx-auto max-w-4xl">
+            <h2 class="text-3xl font-bold text-center mb-12 text-amber-400" data-aos="fade-up">Zadaj Pytania Kartom Tarota</h2>
+            
+            <form id="payment-form" class="bg-purple-800 rounded-xl p-6 md:p-8 shadow-2xl" data-aos="fade-up">
+                <div class="mb-6">
+                    <label class="block text-white font-medium mb-2">Wybierz liczbę pytań</label>
+                    <div class="flex flex-wrap gap-4">
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="questionCount" value="1" class="form-radio text-purple-500" checked onclick="updateQuestionFields(1)">
+                            <span class="ml-2 text-white">1 Pytanie (59 zł)</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="questionCount" value="2" class="form-radio text-purple-500" onclick="updateQuestionFields(2)">
+                            <span class="ml-2 text-white">2 Pytania (79 zł)</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="questionCount" value="3" class="form-radio text-purple-500" onclick="updateQuestionFields(3)">
+                            <span class="ml-2 text-white">3 Pytania (99 zł)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label for="name" class="block text-white font-medium mb-2">Twoje imię</label>
+                    <input type="text" id="name" class="w-full bg-purple-700 border border-purple-600 rounded-lg py-3 px-4 text-white input-glow focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Wpisz swoje imię">
+                </div>
+
+                <div class="mb-6">
+                    <label for="birthdate" class="block text-white font-medium mb-2">Twoja data urodzenia</label>
+                    <input type="date" id="birthdate" class="w-full bg-purple-700 border border-purple-600 rounded-lg py-3 px-4 text-white input-glow focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+
+                <!-- Question 1 (always visible) -->
+                <div class="mb-6 question-field" id="question1-field">
+                    <label for="question1" class="block text-white font-medium mb-2">Twoje pierwsze pytanie</label>
+                    <textarea id="question1" rows="4" class="w-full bg-purple-700 border border-purple-600 rounded-lg py-3 px-4 text-white input-glow focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Wpisz swoje pierwsze pytanie... (max 500 znaków)"></textarea>
+                    <div class="text-right text-purple-300 text-sm mt-1"><span id="question1-counter">0</span>/500</div>
+                </div>
+
+                <!-- Question 2 (hidden by default) -->
+                <div class="mb-6 question-field hidden" id="question2-field">
+                    <label for="question2" class="block text-white font-medium mb-2">Twoje drugie pytanie</label>
+                    <textarea id="question2" rows="4" class="w-full bg-purple-700 border border-purple-600 rounded-lg py-3 px-4 text-white input-glow focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Wpisz swoje drugie pytanie... (max 500 znaków)"></textarea>
+                    <div class="text-right text-purple-300 text-sm mt-1"><span id="question2-counter">0</span>/500</div>
+                </div>
+
+                <!-- Question 3 (hidden by default) -->
+                <div class="mb-6 question-field hidden" id="question3-field">
+                    <label for="question3" class="block text-white font-medium mb-2">Twoje trzecie pytanie</label>
+                    <textarea id="question3" rows="4" class="w-full bg-purple-700 border border-purple-600 rounded-lg py-3 px-4 text-white input-glow focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Wpisz swoje trzecie pytanie... (max 500 znaków)"></textarea>
+                    <div class="text-right text-purple-300 text-sm mt-1"><span id="question3-counter">0</span>/500</div>
+                </div>
+
+                <div class="mb-6">
+                    <label for="email" class="block text-white font-medium mb-2">Twój adres e-mail</label>
+                    <input type="email" id="email" class="w-full bg-purple-700 border border-purple-600 rounded-lg py-3 px-4 text-white input-glow focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Wprowadź swój e-mail">
+                    <p class="text-purple-300 text-sm mt-1">Na ten adres otrzymasz odpowiedź w ciągu 2 godzin</p>
+                </div>
+
+                <div class="mb-6">
+                    <label for="discount" class="block text-white font-medium mb-2">Kod rabatowy (opcjonalnie)</label>
+                    <input type="text" id="discount" class="w-full bg-purple-700 border border-purple-600 rounded-lg py-3 px-4 text-white input-glow focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Wpisz kod rabatowy jeśli posiadasz">
+                </div>
+
+                <div class="mb-6">
+                    <div class="bg-purple-900 rounded-lg p-4">
+                        <p class="text-xl font-bold text-amber-400 mb-2">Cena: <span id="price-display">59</span> zł</p>
+                        <p class="text-purple-300 text-sm">Aby zapłacić, wcześniej należy wpisać pytania i adres e-mail.</p>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" class="form-checkbox text-purple-500 rounded">
+                        <span class="ml-2 text-white">Dokonując zakupu, akceptujesz <a href="#" class="text-amber-300 hover:underline">regulamin serwisu</a></span>
+                    </label>
+                </div>
+
+                <button type="submit" id="pay-button" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-4 px-6 rounded-full glow-button transition text-lg">
+                    Zapłać Teraz
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="reviews" class="py-16 px-4 bg-purple-900">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-4 text-amber-400" data-aos="fade-up">Ocena moich wróżb</h2>
+            <p class="text-center text-xl text-white mb-12" data-aos="fade-up">4.9 / 5 (na bazie 462 opinii)</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16">
+                <div data-aos="fade-right">
+                    <div class="mb-4">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-white">Bardzo dobra</span>
+                            <span class="text-amber-400">96%</span>
+                        </div>
+                        <div class="w-full bg-purple-800 rounded-full h-2.5">
+                            <div class="progress-bar h-2.5 rounded-full" style="width: 91%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-white">Dobra</span>
+                            <span class="text-amber-400">3%</span>
+                        </div>
+                        <div class="w-full bg-purple-800 rounded-full h-2.5">
+                            <div class="progress-bar h-2.5 rounded-full" style="width: 5%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-white">Przeciętna</span>
+                            <span class="text-amber-400">1%</span>
+                        </div>
+                        <div class="w-full bg-purple-800 rounded-full h-2.5">
+                            <div class="progress-bar h-2.5 rounded-full" style="width: 1%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-white">Słaba</span>
+                            <span class="text-amber-400">0%</span>
+                        </div>
+                        <div class="w-full bg-purple-800 rounded-full h-2.5">
+                            <div class="progress-bar h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-white">Bardzo słaba</span>
+                            <span class="text-amber-400">0%</span>
+                        </div>
+                        <div class="w-full bg-purple-800 rounded-full h-2.5">
+                            <div class="progress-bar h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div data-aos="fade-left">
+                    <div class="bg-purple-800 rounded-xl p-6 h-full">
+                        <div class="flex items-center mb-4">
+                            <div class="star-rating flex mr-4">
+                                <i data-feather="star" class="fill-current"></i>
+                                <i data-feather="star" class="fill-current"></i>
+                                <i data-feather="star" class="fill-current"></i>
+                                <i data-feather="star" class="fill-current"></i>
+                                <i data-feather="star" class="fill-current"></i>
+                            </div>
+                            <span class="text-white font-medium">Madzia, 34 lata</span>
+                        </div>
+                        <p class="text-purple-200 italic">
+                            "DyskretnyTarot.pl ma naprawdę dar. Wróżba była na tyle precyzyjna, że pomogła mi otworzyć oczy, zrozumieć sytuację i podjąć właściwą decyzję w moim związku. Chodź odpowiedź nie była miła i prosta to wszystko sprawdziło się dokładnie tak, jak przemówiły karty. Polecam każdemu, kto szuka prawdziwych a nie tych łatwych odpowiedzi."
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <a href="#" class="inline-block bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-8 rounded-full glow-button transition">
+                    Zobacz więcej opinii
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sample Readings Section -->
+    <section id="readings" class="py-16 px-4 bg-purple-950">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-12 text-amber-400" data-aos="fade-up">Nasze przykładowe czytania Tarota</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- TikTok Video 1 -->
+                <div class="relative" style="padding-bottom: 177.78%;" data-aos="fade-up" data-aos-delay="100">
+                    <video autoplay muted loop playsinline class="absolute top-0 left-0 w-full h-full rounded-xl shadow-lg" src="./media/rusina1.mp4" frameborder="0" allowfullscreen></video>
+                </div>
+                
+                <!-- TikTok Video 2 -->
+                <div class="relative" style="padding-bottom: 177.78%;" data-aos="fade-up" data-aos-delay="200">
+                    <video autoplay muted loop playsinline class="absolute top-0 left-0 w-full h-full rounded-xl shadow-lg" src="./media/rusina2.mp4" frameborder="0" allowfullscreen></video>
+                </div>
+                
+                <!-- TikTok Video 3 -->
+                <div class="relative" style="padding-bottom: 177.78%;" data-aos="fade-up" data-aos-delay="300">
+                    <video autoplay muted loop playsinline class="absolute top-0 left-0 w-full h-full rounded-xl shadow-lg" src="./media/rusina3.mp4" frameborder="0" allowfullscreen></video>
+                </div>
+                
+            </div>
+            
+            <div class="mt-12 text-center">
+                <p class="text-white mb-6">
+                    Analizę opieram na 10-kartowym Krzyżu Celtyckim, który uchodzi za rozkład dający najbardziej kompleksowe spojrzenie. Dzięki niemu mogę wskazać nie tylko, co dzieje się teraz, ale też jakie są ukryte powiązania.
+                </p>
+                <a href="#form" class="inline-block bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-8 rounded-full glow-button transition">
+                    Zadaj swoje pytanie
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="py-16 px-4 bg-gradient-to-b from-purple-900 to-purple-950">
+        <div class="container mx-auto max-w-4xl">
+            <h2 class="text-3xl font-bold text-center mb-12 text-amber-400" data-aos="fade-up">Na co możesz liczyć zamawiając wróżbę u mnie?</h2>
+            
+            <div class="space-y-8">
+                <div class="flex flex-col md:flex-row items-start" data-aos="fade-up">
+                    <div class="md:w-1/4 flex justify-center md:justify-start mb-4 md:mb-0">
+                        <div class="bg-purple-800 p-4 rounded-full">
+                            <i data-feather="heart" class="text-amber-400 w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="md:w-3/4">
+                        <h3 class="text-xl font-bold text-white mb-3">Szczerą prawdę i same konkrety</h3>
+                        <p class="text-purple-200">
+                            Nie znajdziesz u mnie ogólnikowych sformułowań ani koloryzowania rzeczywistości. Dostaniesz klarowną i rzetelną interpretację, która pozwoli Ci lepiej zrozumieć swoją sytuację i świadomie podejmować decyzje.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col md:flex-row items-start" data-aos="fade-up" data-aos-delay="100">
+                    <div class="md:w-1/4 flex justify-center md:justify-start mb-4 md:mb-0">
+                        <div class="bg-purple-800 p-4 rounded-full">
+                            <i data-feather="user" class="text-amber-400 w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="md:w-3/4">
+                        <h3 class="text-xl font-bold text-white mb-3">Indywidualne podejście do Twojej sprawy</h3>
+                        <p class="text-purple-200">
+                            Każda sprawa jest unikalna, dlatego każdą wróżbę przygotowuję indywidualnie, z pełnym zaangażowaniem. Twoje pytania są dla mnie najważniejsze.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col md:flex-row items-start" data-aos="fade-up" data-aos-delay="200">
+                    <div class="md:w-1/4 flex justify-center md:justify-start mb-4 md:mb-0">
+                        <div class="bg-purple-800 p-4 rounded-full">
+                            <i data-feather="lock" class="text-amber-400 w-8 h-8"></i>
+                        </div>
+                    </div>
+                    <div class="md:w-3/4">
+                        <h3 class="text-xl font-bold text-white mb-3">Anonimowość i dyskrecję</h3>
+                        <p class="text-purple-200">
+                            Twoja wróżba to nasza prywatna rozmowa. Gwarantuję pełną anonimowość i dyskrecję, nikt poza nami się o tym nie dowie.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Online Section -->
+    <section class="py-16 px-4 bg-purple-950">
+        <div class="container mx-auto max-w-4xl">
+            <h2 class="text-3xl font-bold text-center mb-12 text-amber-400" data-aos="fade-up">Dlaczego Tarot online?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="bg-purple-800 p-4 rounded-full inline-block mb-4">
+                        <i data-feather="clock" class="text-green-400 w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Bez pośpiechu, bez wpływu emocji</h3>
+                    <p class="text-purple-200">
+                        Wróżby wideo wysyłano przez e-mail pozwalają mi na dokładną i wnikliwą analizę Twojej sytuacji, a Tobie dają czas na spokojne przetrawienie odpowiedzi, bez pośpiechu i emocji.
+                    </p>
+                </div>
+                
+                <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="bg-purple-800 p-4 rounded-full inline-block mb-4">
+                        <i data-feather="dollar-sign" class="text-green-400 w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Cena i komfort</h3>
+                    <p class="text-purple-200">
+                        Nie musisz planować wizyty ani martwić się dojazdem. Wszystko załatwisz wygodnie, w dowolnym miejscu i czasie.
+                    </p>
+                </div>
+                
+                <div class="text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="bg-purple-800 p-4 rounded-full inline-block mb-4">
+                        <i data-feather="zap" class="text-green-400 w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Szybka odpowiedź – do 3 godzin</h3>
+                    <p class="text-purple-200">
+                        Nie musisz długo czekać. Realizacja twojej wróżby zajmie mi ok 3 godzin od potwierdzenia płatności.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="py-16 px-4 bg-gradient-to-b from-purple-950 to-purple-900">
+        <div class="container mx-auto max-w-4xl">
+            <h2 class="text-3xl font-bold text-center mb-12 text-amber-400" data-aos="fade-up">Jak zamówić wróżbę?</h2>
+            
+            <div class="space-y-12">
+                <div class="flex" data-aos="fade-up">
+                    <div class="flex-shrink-0 mr-6">
+                        <div class="bg-purple-800 text-amber-400 font-bold rounded-full w-12 h-12 flex items-center justify-center text-xl">1</div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-3">Sformułuj swoje pytanie lub opisz mi swój problem</h3>
+                        <p class="text-purple-200">
+                            Wypełnij formularz, wpisując maksymalnie trzy pytania i opisując swoją sytuację. Im więcej szczegółów, tym bardziej precyzyjna będzie moja odpowiedź.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex-shrink-0 mr-6">
+                        <div class="bg-purple-800 text-amber-400 font-bold rounded-full w-12 h-12 flex items-center justify-center text-xl">2</div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-3">Podaj swoje imię i datę urodzenia</h3>
+                        <p class="text-purple-200">
+                            Wpisz swoje imię i datę urodzenia. Jeśli wróżba dotyczy kogoś innego, podaj również jego dane – to pomaga kartom lepiej oddać sytuację.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex" data-aos="fade-up" data-aos-delay="200">
+                    <div class="flex-shrink-0 mr-6">
+                        <div class="bg-purple-800 text-amber-400 font-bold rounded-full w-12 h-12 flex items-center justify-center text-xl">3</div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-3">Wybierz metodę płatności</h3>
+                        <p class="text-purple-200">
+                            Możesz zapłacić przez BLIK, kartę (PayPal) lub tradycyjny przelew – wybierz, co Ci pasuje.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex" data-aos="fade-up" data-aos-delay="300">
+                    <div class="flex-shrink-0 mr-6">
+                        <div class="bg-purple-800 text-amber-400 font-bold rounded-full w-12 h-12 flex items-center justify-center text-xl">4</div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-3">Wyczekuj e-maila z wróżbą!</h3>
+                        <p class="text-purple-200">
+                            To wszystko! Swoją wróżbę otrzymasz na podany w formualrzu adres e-mail w ok. 3 godziny od złożenia zamówienia. Wszystko szybko, dyskretnie i bez zbędnych formalności.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            
+        </div>
+    </section>
+
+    <!-- Call to Action Section -->
+    <section class="py-20 px-4 bg-purple-900">
+        <div class="container mx-auto max-w-3xl text-center">
+            <a href="#form" class="inline-block bg-purple-500 hover:bg-purple-600 text-white font-bold py-4 px-12 rounded-full glow-button transition text-lg" data-aos="fade-up" data-aos-delay="200">
+                Dowiedz się całej prawdy..
+            </a>
+        </div>
+    </section>
+
+    
+    <!-- Footer -->
+    <footer class="bg-purple-950 py-12 px-4">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+                <div class="mb-6 md:mb-0">
+                    <span class="text-2xl font-bold text-amber-400">DyskretnyTarot.pl</span>
+                </div>
+                <div class="flex space-x-6 mb-6 md:mb-0">
+                    <a href="./regulamin.html" class="text-white hover:text-amber-300 transition">Regulamin</a>
+                    <a href="./polityka.html" class="text-white hover:text-amber-300 transition">Polityka Prywatności</a>
+                </div>
+                </div>
+                
+            </div>
+            <div class="border-t border-purple-800 pt-8 text-center">
+                <p class="text-purple-400">© 2025 DyskretnyTarot.pl. Wszelkie prawa zastrzeżone.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize AOS animation library
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+
+        // Initialize feather icons
+        feather.replace();
+
+        // Function to update question fields based on selection
+        function updateQuestionFields(count) {
+            // Hide all question fields first
+            document.querySelectorAll('.question-field').forEach(field => {
+                field.classList.add('hidden');
+            });
+            
+            // Show the selected number of question fields
+            for (let i = 1; i <= count; i++) {
+                document.getElementById(`question${i}-field`).classList.remove('hidden');
+            }
+            
+            // Update price display
+            const prices = {1: 59, 2: 79, 3: 99};
+            document.getElementById('price-display').textContent = prices[count];
+        }
+
+        // Function to select a plan (same as updateQuestionFields for this demo)
+        function selectPlan(count) {
+            updateQuestionFields(count);
+            
+            // Scroll to form
+            document.getElementById('form').scrollIntoView({
+                behavior: 'smooth'
+            });
+            
+            // Update radio button selection
+            document.querySelector(`input[name="questionCount"][value="${count}"]`).checked = true;
+        }
+
+        // Character counters for textareas
+        document.getElementById('question1').addEventListener('input', function() {
+            document.getElementById('question1-counter').textContent = this.value.length;
+        });
+        
+        document.getElementById('question2').addEventListener('input', function() {
+            document.getElementById('question2-counter').textContent = this.value.length;
+        });
+        
+        document.getElementById('question3').addEventListener('input', function() {
+            document.getElementById('question3-counter').textContent = this.value.length;
+        });
+
+        // Mobile menu toggle function
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+            feather.replace(); // Refresh icons after menu toggle
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('mobileMenu');
+            const menuButton = document.querySelector('button[onclick="toggleMobileMenu()"]');
+            
+            if (!menu.contains(event.target) && event.target !== menuButton && !menuButton.contains(event.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // Initialize Stripe
+        const stripe = Stripe('pk_test_51QsELDLlytmmOHVOkb8MFw7ZQb2vj5jqemR83gqIr0sJlojISfURrApNMvu2KFCrzpcKIHoJtIVUoTDELPxRpcPh00LQxsVWRD'); // Zastąp YOUR_STRIPE_PUBLIC_KEY swoim kluczem publicznym Stripe
+
+        // Handle form submission
+        document.getElementById('payment-form').addEventListener('submit', async (event) => {
+            event.preventDefault(); // Prevent page refresh
+
+            const name = document.getElementById('name').value;
+            const birthdate = document.getElementById('birthdate').value;
+            const email = document.getElementById('email').value;
+            const questionCount = parseInt(document.querySelector('input[name="questionCount"]:checked').value);
+            const questions = [
+                document.getElementById('question1').value,
+                document.getElementById('question2').value,
+                document.getElementById('question3').value
+            ].slice(0, questionCount).filter(question => question.trim() !== '');
+
+            // Client-side validation
+            if (!name || !birthdate || !email || questions.length !== questionCount) {
+                alert('Proszę wypełnić wszystkie wymagane pola.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        birthdate,
+                        email,
+                        questions,
+                        questionCount
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Redirect to Stripe Checkout
+                    stripe.redirectToCheckout({ sessionId: result.id });
+                } else {
+                    alert(result.error || 'Wystąpił błąd podczas tworzenia sesji płatności.');
+                }
+            } catch (error) {
+                console.error('Błąd:', error);
+                alert('Wystąpił błąd. Spróbuj ponownie później.');
+            }
+        });
+    </script>
+</body>
+</html>
